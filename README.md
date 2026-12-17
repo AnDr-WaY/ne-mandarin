@@ -7,7 +7,7 @@
 - [Галерея всех эскизов](proto/out/index.html) — открыть локально в браузере, GIF анимируются; в каждой карточке — отчёт исполнителя.
 - [Контактный лист одним кадром](proto/out/ALL.png)
 - **B4 «Звездопад»** стоит хедером в [профиле](https://github.com/AnDr-WaY): сцена [`proto/scenes/B4.js`](proto/scenes/B4.js) на базе B1, фон — [`proto/scenes/_bg_starfall.js`](proto/scenes/_bg_starfall.js).
-- [Варианты начертания буквы Д](proto/out/FONT_dash2.png): [лист 1](proto/out/FONT_dash.png), [лист 2](proto/out/FONT_dash2.png)
+- [Варианты начертания буквы Д](proto/out/FONT_dash2.png): [лист 1](proto/out/FONT_dash.png), [лист 2](proto/out/FONT_dash2.png) — в сценах стоит исходная Д; `proto/font.json` отсутствует
 
 Репозиторий — заготовка на будущее: движок, рендер и сцены-примеры. Новый луп = один файл сцены и одна команда.
 
@@ -92,4 +92,5 @@ proto/out/                    готовые GIF, полосы кадров, г�
 proto/out/E4/                 исходники пробы 3D (Baku): .blend, скрипты, кадры
 research/                     цели, рубрика, матрица вариантов, возражения, решение
 _ref/avatar.png               референс стиля
+_ref/profile-readme-*.md      прежнее содержимое профильного README (убрано оттуда по просьбе владельца)
 ```

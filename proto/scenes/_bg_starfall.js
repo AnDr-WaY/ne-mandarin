@@ -19,10 +19,10 @@ const SKYC = [
   mix(PAL.bgDark, PAL.sky2, 0.42),           // внизу чуть светлее (еле заметно: фон тише гирлянды)
 ];
 function skyV(y) {
-  if (y < 12) return 0;
-  if (y < 30) return (y - 12) / 18;
-  if (y < 98) return 1;                      // плато: вся зона гирлянды и игрушек — ровная, без дизера
-  if (y < 116) return 1 + (y - 98) / 18;
+  if (y < 28) return 0;
+  if (y < 46) return (y - 28) / 18;
+  if (y < 106) return 1;                     // плато: вся зона гирлянды и игрушек — ровная, без дизера
+  if (y < 122) return 1 + (y - 106) / 16;
   return 2;
 }
 const SKY = new E.Img(W, H);
@@ -34,7 +34,7 @@ for (let y = 0; y < H; y++) {
 // ---------- «млечная» пыль: тусклые точки вдоль диагонали, по которой летят метеоры (вверху и внизу) ----------
 const DUSTC = mix(PAL.bgDark, PAL.gray3, 0.4);
 const DUST = [];
-for (const [yb, n, s0] of [[0, 230, 41], [104, 200, 43]]) {
+for (const [yb, n, s0] of [[0, 230, 41], [106, 200, 43]]) {
   for (let i = 0; i < n; i++) {
     const x = Math.floor(hash2(i, 1, s0) * W);
     const y = yb + Math.floor(hash2(i, 2, s0) * (yb ? 30 : 28));
@@ -48,7 +48,7 @@ for (const [yb, n, s0] of [[0, 230, 41], [104, 200, 43]]) {
 const COLD = [PAL.gray3, PAL.gray2, PAL.gray1, PAL.white];
 const STARS = [];
 {
-  const zones = [[0, 27, 54, 3], [104, 133, 42, 3], [82, 100, 14, 1]];   // y0, y1, сколько, макс. яркость
+  const zones = [[0, 41, 64, 3], [108, 133, 40, 3], [86, 104, 12, 1]];   // y0, y1, сколько, макс. яркость
   let s = 0;
   for (const [y0, y1, n, maxL] of zones) for (let i = 0; i < n; i++, s++) {
     const x = Math.floor(hash2(s, 1, 31) * W), y = y0 + Math.floor(hash2(s, 2, 31) * (y1 - y0 + 1));
@@ -89,11 +89,11 @@ const METEORS = [
   { x0: 236, y0: -4, sl: 0.25, len: 104, t0: 0.47, dur: 0.16, big: 1 },
   { x0: 188, y0: -2, sl: 0.19, len: 116, t0: 0.61, dur: 0.16, big: 0 },
   { x0: 70, y0: -1, sl: 0.20, len: 50, t0: 0.72, dur: 0.09, big: 0 },
-  { x0: 244, y0: 104, sl: 0.19, len: 112, t0: 0.03, dur: 0.16, big: 1 },
-  { x0: 150, y0: 102, sl: 0.24, len: 92, t0: 0.27, dur: 0.14, big: 0 },
-  { x0: 104, y0: 102, sl: 0.26, len: 80, t0: 0.52, dur: 0.13, big: 1 },
-  { x0: 244, y0: 107, sl: 0.21, len: 112, t0: 0.75, dur: 0.16, big: 0 },
-  { x0: 206, y0: 102, sl: 0.23, len: 84, t0: 0.90, dur: 0.12, big: 0 },
+  { x0: 244, y0: 110, sl: 0.19, len: 112, t0: 0.03, dur: 0.16, big: 1 },
+  { x0: 150, y0: 108, sl: 0.24, len: 92, t0: 0.27, dur: 0.14, big: 0 },
+  { x0: 104, y0: 108, sl: 0.26, len: 80, t0: 0.52, dur: 0.13, big: 1 },
+  { x0: 244, y0: 113, sl: 0.21, len: 112, t0: 0.75, dur: 0.16, big: 0 },
+  { x0: 206, y0: 108, sl: 0.23, len: 84, t0: 0.90, dur: 0.12, big: 0 },
 ];
 
 function drawMeteor(img, m, t, q, amt) {
@@ -160,7 +160,7 @@ function drawMeteor(img, m, t, q, amt) {
 }
 
 function draw(img, t, opts = {}) {
-  const qn = opts.quiet || { y0: 29, y1: 101 }, F = 3, amt = opts.amount == null ? 1 : opts.amount;
+  const qn = opts.quiet || { y0: 45, y1: 105 }, F = 3, amt = opts.amount == null ? 1 : opts.amount;
   const q = (y) => (y < qn.y0 - F ? 1 : y < qn.y0 ? (qn.y0 - y) / F : y <= qn.y1 ? 0 : y < qn.y1 + F ? (y - qn.y1) / F : 1);
   if (img.data && SKY.data && img.data.length === SKY.data.length) img.data.set(SKY.data); else img.blit(SKY, 0, 0);
   for (const p of DUST) img.set(p[0], p[1], DUSTC);
