@@ -1,0 +1,20 @@
+# Покадровые рендеры пересобираются командами из README
+proto/out/*/
+!proto/out/E4/
+proto/out/E4/*/
+
+# Промежуточные проверки агентов в proto/out/
+proto/out/*_sheet*.png
+!proto/out/E4_sheet.png
+proto/out/*_big.png
+proto/out/*_final.png
+proto/out/*_gifcheck*
+proto/out/*_seam.png
+proto/out/*_out.png
+proto/out/*_start.png
+proto/out/*_check.js
+proto/out/*_tool.js
+proto/out/*_review.js
+
+.DS_Store
+node_modules/
