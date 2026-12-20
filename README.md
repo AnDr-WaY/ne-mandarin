@@ -7,7 +7,7 @@
 - [Галерея всех эскизов](proto/out/index.html) — открыть локально в браузере, GIF анимируются; в каждой карточке — отчёт исполнителя.
 - [Контактный лист одним кадром](proto/out/ALL.png)
 - **B4 «Звездопад»** стоит хедером в [профиле](https://github.com/AnDr-WaY): сцена [`proto/scenes/B4.js`](proto/scenes/B4.js) на базе B1, фон — [`proto/scenes/_bg_starfall.js`](proto/scenes/_bg_starfall.js).
-- [Варианты начертания буквы Д](proto/out/FONT_dash2.png): [лист 1](proto/out/FONT_dash.png), [лист 2](proto/out/FONT_dash2.png) — в сценах стоит исходная Д; `proto/font.json` отсутствует
+- [Варианты начертания буквы Д](proto/out/FONT_dash3.png): [лист с образцом владельца](proto/out/FONT_dash3.png) (та же высота, что остальные; под каждым вариантом реальный кадр B4), [лист 1](proto/out/FONT_dash.png), [лист 2](proto/out/FONT_dash2.png). В сценах стоит P9 — `proto/font.json`; лист с образцом пересобирает `node proto/tools/dash-ref.js <образец.png>`
 
 Репозиторий — заготовка на будущее: движок, рендер и сцены-примеры. Новый луп = один файл сцены и одна команда.
 
