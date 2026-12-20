@@ -13,7 +13,7 @@ const outDir = path.join(__dirname, 'out');
 const reportsDir = path.join(__dirname, 'reports');
 const GROUPS = { B: 'B. Свет: без персонажа — ветка, которую выбрал владелец', O: 'Огоньки-тест: одна сцена, три смысла', A: 'A. Игра: график — это поле', C: 'C. Сюжет «меня приняли за мандарина»', D: 'D. Морф: один объект меняется', F: 'F. Канализация → город', E: 'E. Техника' };
 const GROUP_PAGES = { B: { file: 'B.html', title: 'НЕ Мандарин — B. Свет: варианты с фоном', first: ['B3', 'B4', 'B5'], note: 'Сверху три новых варианта на базе «Гирлянды» (B3 Radiance, B4 Звездопад, B5 Сияние), ниже — сами базы B1 и B2. Ни один не выбран и не рекомендован.' } };
-const FONT_SHEETS = ['FONT_dash4.png', 'FONT_dash3.png', 'FONT_dash.png', 'FONT_dash2.png'];
+const FONT_SHEETS = ['FONT_dash5.png', 'FONT_dash4.png', 'FONT_dash3.png', 'FONT_dash.png', 'FONT_dash2.png'];
 const FEATURED = 'B4';   // сцена, которая стоит хедером в профильном README
 // Эскизы без файла сцены (рендерились не движком).
 const EXTRA = [{
@@ -110,11 +110,11 @@ function buildGallery() {
   const feat = cards.find((c) => c.id === FEATURED);
   const top = feat
     ? '<h2>' + esc(feat.title) + ' — хедер профильного README</h2><p class="note">То, что стоит на github.com/AnDr-WaY. Ниже — лист начертаний буквы Д с образцом владельца.</p><div class="grid">' +
-      cardHtml({ ...feat, essence: (feat.essence || '') + ' Буква Д — той же высоты, что остальные: соединена сверху, внизу две ножки с маленькими лапами.' }).replace('<div class="card">', '<div class="card" style="grid-column:1/-1;max-width:980px">') + '</div>'
+      cardHtml({ ...feat, essence: (feat.essence || '') + ' Буква Д — той же высоты, что остальные: длинные ножки, внизу левая и правая часть соединены.' }).replace('<div class="card">', '<div class="card" style="grid-column:1/-1;max-width:980px">') + '</div>'
     : '';
   const sheets = FONT_SHEETS.filter((f) => fs.existsSync(path.join(outDir, f)));
   const fontSection = sheets.length
-    ? '<h2>Буква Д — начертания</h2><p class="note">Сверху — простые варианты (соединена сверху, внизу две ножки), под каждым реальный кадр B4. Затем лист с образцом владельца, лист 1 — в высоту остальных букв. Лист 2 — высокая, с ножками ниже базовой линии: в сетке такое слово занимает все 7 строк. Текущее начертание задаёт proto/font.json, затем node proto/render.js --all.</p>' +
+    ? '<h2>Буква Д — начертания</h2><p class="note">Сверху — лист «соединена снизу» (варианты 6–9), под каждым его реальный кадр B4. Затем лист без соединения снизу (1–5), лист с образцом владельца, лист 1 — в высоту остальных букв. Лист 2 — высокая, с ножками ниже базовой линии: в сетке такое слово занимает все 7 строк. Текущее начертание задаёт proto/font.json, затем node proto/render.js --all.</p>' +
       sheets.map((f) => '<div class="card"><img src="' + f + '" alt="" style="image-rendering:pixelated"></div>').join('')
     : '';
   fs.writeFileSync(path.join(outDir, 'index.html'), page('НЕ Мандарин — прототипы',
