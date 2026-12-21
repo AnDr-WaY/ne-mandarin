@@ -14,12 +14,12 @@ const CARD = { x: 6, y: 6, w: 188, h: 47 };            // карточка 6..19
 const AV = { x: 10, y: 8, s: 26 };                     // рамка аватара, интерьер 24×24 (меньше, чтобы bio-текст не заезжал на него)
 const IN = 24;
 const TX = 45;                                         // левый край колонки имени
-const Y_NAME = 11, Y_HANDLE = 18, Y_STRUCK = 23, Y_BIO = 36;   // bio 36..50 — ниже аватара (аватар до строки 33)
+const Y_NAME = 11, Y_HANDLE = 18, Y_STRUCK = 23, Y_BIO = 36;   // bio 36..50 — ниже аватара карточки (аватар до строки 33)
 const WRONG = 'МАНДАРИН', RIGHT = 'НЕ МАНДАРИН';
-const S3 = 3, S2 = 2;
+const S3 = 3, S2 = 2, BIO_S = 3, BIO_SP = 2 / 3;    // bio — большой текст (scale 3); межбуквенный зазор 2 px вместо 3, чтобы текст прижался правее к краю карточки
 const SLOT_BOX = true;
 const SLOT = { x: TX - 2, y: Y_STRUCK - 1, w: 0, h: 12 };   // рамка слота «ошибки» (текст + 1 px), w — ниже
-const BIO_X = Math.round((W - textWidth(RIGHT, S3)) / 2);   // «НЕ МАНДАРИН» scale 3 — по центру карточки
+const BIO_X = CARD.x + CARD.w - 1 - textWidth(RIGHT, BIO_S, BIO_SP);   // большой текст прижат к правому краю карточки: левый низ баннера во всплывающей карточке Discord закрыт аватаром профиля
 SLOT.w = textWidth(WRONG, S2) + 4;
 const GRID = { x: 21, y: 55, cell: 2, gap: 1, cols: 53 };   // 53×7 → 158×20: 21..195 по центру, 55..74. По просьбе владельца — на всю ширину
 // Безопасная зона: Discord показывает баннер во всплывающей карточке примерно как 2.83:1 (600×212 из 600×240) —
@@ -135,9 +135,9 @@ function drawBio(img, bio) {
   if (!bio) return;
   if (RIGHT.startsWith(bio)) {                         // «НЕ» лимонным, остальное белым
     const head = bio.slice(0, 2), tail = bio.slice(2);
-    E.text(img, BIO_X, Y_BIO, head, PAL.lemon, { scale: S3 });
-    if (tail) E.text(img, BIO_X + textWidth('НЕ ', S3), Y_BIO, tail, PAL.white, { scale: S3 });
-  } else E.text(img, BIO_X, Y_BIO, bio, PAL.white, { scale: S3 });
+    E.text(img, BIO_X, Y_BIO, head, PAL.lemon, { scale: BIO_S, spacing: BIO_SP });
+    if (tail) E.text(img, BIO_X + textWidth('НЕ ', BIO_S, BIO_SP), Y_BIO, tail, PAL.white, { scale: BIO_S, spacing: BIO_SP });
+  } else E.text(img, BIO_X, Y_BIO, bio, PAL.white, { scale: BIO_S, spacing: BIO_SP });
 }
 
 // mode: 'auto' | 'empty' | 'full'
@@ -182,10 +182,10 @@ function build(t, mode) {
   // зачёркивание прямо в bio (до прыжка)
   if (!empty && f >= F_STRIKE0 && f < F_JUMP) {
     const p = tw(f, F_STRIKE0, F_STRIKE1);
-    img.rect(BIO_X - 1, Y_BIO + 6, Math.round((textWidth(WRONG, S3) + 2) * p), 2, PAL.red);
+    img.rect(BIO_X - 1, Y_BIO + 6, Math.round((textWidth(WRONG, BIO_S, BIO_SP) + 2) * p), 2, PAL.red);
   }
   // курсор
-  if (typing || blink(t, 9)) img.rect(BIO_X + textWidth(bio, S3) + 3, Y_BIO, 2, 15, PAL.lemon);
+  if (typing || blink(t, 9)) img.rect(BIO_X + textWidth(bio, BIO_S, BIO_SP) + 3, Y_BIO, 2, 15, PAL.lemon);
   drawGrid(img, f, empty);
   return img;
 }
