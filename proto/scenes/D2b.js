@@ -2,7 +2,7 @@
 // D2b «Карточка профиля-глитч» — баннер Discord 600×240 (логический холст 200×80, ×3).
 // Перенос сюжета D2: курсор печатает «МАНДАРИН», аватар глитчится в мандарин; глитч-полосы + RGB-сдвиг,
 // слово зачёркивается и уходит в зачёркнутый слот «ошибки», печатается «НЕ МАНДАРИН», аватар снова лимон.
-// Снизу contribution-сетка 46×7 (клетка 2 + зазор 1) вспыхивает лампочками волной, очистка сканлайном → луп.
+// Снизу contribution-сетка 53×7 (клетка 2 + зазор 1) вспыхивает лампочками волной, очистка сканлайном → луп.
 // Чистая функция от t: только hash2/bayer/blink, никаких Math.random.
 const E = require('../engine');
 const { PAL, tw, ease, clamp, blink, hash2, bayer, textWidth, shadow, lemon, mandarin, heatmap } = E;
@@ -10,18 +10,18 @@ const { PAL, tw, ease, clamp, blink, hash2, bayer, textWidth, shadow, lemon, man
 const W = 200, H = 80, FPS = 12, SEC = 9, N = FPS * SEC;
 
 // --- геометрия (логические px) ---
-const CARD = { x: 6, y: 6, w: 188, h: 46 };            // карточка 6..193 × 6..51 — внутри безопасной зоны
-const AV = { x: 10, y: 8, s: 30 };                     // рамка аватара, интерьер 28×28
-const IN = 28;
+const CARD = { x: 6, y: 6, w: 188, h: 47 };            // карточка 6..193 × 6..52 — внутри безопасной зоны
+const AV = { x: 10, y: 8, s: 26 };                     // рамка аватара, интерьер 24×24 (меньше, чтобы bio-текст не заезжал на него)
+const IN = 24;
 const TX = 45;                                         // левый край колонки имени
-const Y_NAME = 11, Y_HANDLE = 18, Y_STRUCK = 23, Y_BIO = 35;
+const Y_NAME = 11, Y_HANDLE = 18, Y_STRUCK = 23, Y_BIO = 36;   // bio 36..50 — ниже аватара (аватар до строки 33)
 const WRONG = 'МАНДАРИН', RIGHT = 'НЕ МАНДАРИН';
 const S3 = 3, S2 = 2;
 const SLOT_BOX = true;
 const SLOT = { x: TX - 2, y: Y_STRUCK - 1, w: 0, h: 12 };   // рамка слота «ошибки» (текст + 1 px), w — ниже
 const BIO_X = Math.round((W - textWidth(RIGHT, S3)) / 2);   // «НЕ МАНДАРИН» scale 3 — по центру карточки
 SLOT.w = textWidth(WRONG, S2) + 4;
-const GRID = { x: 59, y: 54, cell: 2, gap: 1, cols: 46 };   // 46×7 → 137×20: 59..195 × 54..73. Правее: во всплывающей карточке Discord круглый аватар профиля перекрывает левый низ баннера
+const GRID = { x: 21, y: 55, cell: 2, gap: 1, cols: 53 };   // 53×7 → 158×20: 21..195 по центру, 55..74. По просьбе владельца — на всю ширину
 // Безопасная зона: Discord показывает баннер во всплывающей карточке примерно как 2.83:1 (600×212 из 600×240) —
 // сверху и снизу обрезается ~4.7 логических px. Всё содержимое — в строках 5..75, строки 0..4 и 76..79 — только фон.
 const SAFE = { y0: 5, y1: 75 };
@@ -55,18 +55,18 @@ let LEMON = null, MAND = null;
 function lemonLayer() {
   if (LEMON) return LEMON;
   const L = new E.Img(IN, IN, PAL.bgLight);
-  shadow(L, 14, 22, 9);
-  lemon(L, 14, 13, 8);
+  shadow(L, 12, 19, 8);
+  lemon(L, 12, 11, 7);
   return (LEMON = L);
 }
 function mandarinLayer() {
   if (MAND) return MAND;
   const M = new E.Img(IN, IN, PAL.bgLight);
-  shadow(M, 14, 22, 9);
-  mandarin(M, 14, 15, 8, { leaf: false });
-  M.rect(15, 4, 1, 3, PAL.mandDark);   // черенок
-  M.rect(16, 4, 5, 2, PAL.leaf);       // лист
-  M.rect(16, 5, 5, 1, PAL.leafDark);
+  shadow(M, 12, 19, 8);
+  mandarin(M, 12, 13, 7, { leaf: false });
+  M.rect(13, 4, 1, 3, PAL.mandDark);   // черенок
+  M.rect(14, 4, 4, 2, PAL.leaf);       // лист
+  M.rect(14, 5, 4, 1, PAL.leafDark);
   return (MAND = M);
 }
 function avatarState(f) {
