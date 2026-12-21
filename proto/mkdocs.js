@@ -11,7 +11,7 @@ const gifSize = (id) => { try { return fs.statSync(path.join(outDir, id + '.gif'
 const report = (id) => { try { return JSON.parse(fs.readFileSync(path.join(reportsDir, id + '.json'), 'utf8')); } catch (e) { return null; } };
 
 const rows = [];
-for (const id of ids) { const s = require(path.join(scenesDir, id + '.js')); rows.push(`| ${id} | ${s.title} | ${s.fires || '—'} | ${s.seconds} с | ${kb(gifSize(id))} |`); }
+for (const id of ids) { const s = require(path.join(scenesDir, id + '.js')); rows.push(`| ${id} | ${s.title}${s.w ? ' (' + s.w * (s.scale || 4) + '×' + s.h * (s.scale || 4) + ')' : ''} | ${s.fires || '—'} | ${s.seconds} с | ${kb(gifSize(id))} |`); }
 rows.push(`| E4 | E4 «3D через Baku: пиксельный рендер» (проба техники) | — | 4 с | ${kb(gifSize('E4'))} |`);
 rows.push(`| — | Листы начертания буквы Д: FONT_dash.png (в высоту букв), FONT_dash2.png (высокая, ножки ниже базовой) | — | — | — |`);
 

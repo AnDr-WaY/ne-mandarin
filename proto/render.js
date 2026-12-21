@@ -30,7 +30,7 @@ function sceneIds() {
   return fs.readdirSync(scenesDir).filter((f) => f.endsWith('.js') && !f.startsWith('_')).map((f) => f.slice(0, -3)).sort();
 }
 function drawAt(scene, t) {
-  const img = new E.Img(W, H, scene.bg || E.PAL.bgDark);
+  const img = new E.Img(scene.w || W, scene.h || H, scene.bg || E.PAL.bgDark);
   scene.draw(img, t);
   return img;
 }
@@ -38,11 +38,12 @@ function renderScene(id, o = {}) {
   const scene = require(path.join(scenesDir, id + '.js'));
   const fps = o.fps || scene.fps || 12, seconds = o.seconds || scene.seconds || 8;
   const n = Math.round(fps * seconds);
+  const scale = scene.scale || SCALE;   // сцена может задать свой формат: w, h, scale (например баннер Discord 200×80 ×3)
   const dir = path.join(outDir, id, 'frames');
   fs.rmSync(dir, { recursive: true, force: true });
   fs.mkdirSync(dir, { recursive: true });
   const t0 = Date.now();
-  for (let i = 0; i < n; i++) drawAt(scene, i / n).save(path.join(dir, String(i).padStart(3, '0') + '.png'), SCALE);
+  for (let i = 0; i < n; i++) drawAt(scene, i / n).save(path.join(dir, String(i).padStart(3, '0') + '.png'), scale);
   const drawMs = Date.now() - t0;
   let gifBytes = null;
   if (!o.noGif) {
@@ -54,7 +55,8 @@ function renderScene(id, o = {}) {
   const ts = scene.stripAt || [0, 0.3, 0.6, 0.85];
   E.strip(ts.map((tt) => { const i = Math.min(n - 1, Math.round(tt * n)); return { img: drawAt(scene, i / n), label: id + '  t=' + (i / fps).toFixed(1) + 's' }; }), { scale: 3 })
     .save(path.join(outDir, id + '_strip.png'));
-  const result = { id, frames: n, fps, seconds, gifBytes, drawMs };
+  if (scene.posterAt != null) drawAt(scene, scene.posterAt).save(path.join(outDir, id + '_poster.png'), scale);   // статичный кадр (постер)
+  const result = { id, frames: n, fps, seconds, gifBytes, drawMs, w: scene.w || W, h: scene.h || H, scale };
   console.log(JSON.stringify(result));
   return result;
 }
@@ -76,7 +78,7 @@ const CSS = 'body{margin:0;padding:24px;background:#0d1117;color:#c9d1d9;font:15
   'details{margin-top:8px;font-size:13px}summary{cursor:pointer;color:#58a6ff}details h4{margin:8px 0 2px;font-size:13px;color:#e6edf3}details ul{margin:0;padding-left:18px;color:#c9d1d9}details li{margin:2px 0}a{color:#58a6ff}';
 const page = (title, note, body) => '<!doctype html><html lang="ru"><head><meta charset="utf-8"><title>' + esc(title) + '</title><style>' + CSS + '</style></head><body><h1>' + esc(title) + '</h1><p class="note">' + esc(note) + '</p>' + body + '</body></html>';
 function cardHtml(c) {
-  const meta = [c.fires ? 'огоньки: ' + c.fires : '', c.seconds + ' с', 'GIF ' + kb(c.gif)].filter(Boolean).join(' · ');
+  const meta = [c.fires ? 'огоньки: ' + c.fires : '', c.seconds + ' с', c.size ? c.size + ' px' : '', 'GIF ' + kb(c.gif)].filter(Boolean).join(' · ');
   let h = '<div class="card"><img src="' + c.id + '.gif" alt=""><div class="t">' + esc(c.title) + '</div><div class="e">' + esc(c.essence) + '</div><div class="m">' + esc(meta) +
     (fs.existsSync(path.join(outDir, c.id + '_strip.png')) ? ' · <a href="' + c.id + '_strip.png">ключевые кадры</a>' : '') + '</div>';
   if (c.more && c.more.length) {
@@ -97,7 +99,7 @@ function buildGallery() {
   for (const id of ids) {
     const s = require(path.join(scenesDir, id + '.js'));
     const gif = path.join(outDir, id + '.gif');
-    cards.push({ id, group: id[0], title: s.title || id, essence: s.essence || '', fires: s.fires || '', seconds: s.seconds, gif: fs.existsSync(gif) ? fs.statSync(gif).size : null });
+    cards.push({ id, group: id[0], title: s.title || id, essence: s.essence || '', fires: s.fires || '', seconds: s.seconds, gif: fs.existsSync(gif) ? fs.statSync(gif).size : null, custom: !!(s.w || s.h), size: s.w ? s.w * (s.scale || SCALE) + '×' + s.h * (s.scale || SCALE) : null });
   }
   for (const x of EXTRA) if (fs.existsSync(path.join(outDir, x.id + '.gif'))) cards.push({ ...x, gif: fs.statSync(path.join(outDir, x.id + '.gif')).size, more: (x.more || []).filter((m) => fs.existsSync(path.join(outDir, m.file))) });
 
@@ -127,7 +129,7 @@ function buildGallery() {
     fs.writeFileSync(path.join(outDir, p.file), page(p.title, p.note + ' <a href="index.html">Вся галерея</a>',
       '<div class="grid">' + list.map(cardHtml).join('') + '</div>'));
   }
-  const items = cards.filter((c) => c.gif != null).map((c) => ({ img: fs.existsSync(path.join(scenesDir, c.id + '.js')) ? drawAt(require(path.join(scenesDir, c.id + '.js')), 0.5) : gifFrame(path.join(outDir, c.id + '.gif')), label: ascii(c.id + ' ' + c.title.replace(/^[A-Z]\d[a-z]?\s*/, '')) }));
+  const items = cards.filter((c) => c.gif != null && !c.custom).map((c) => ({ img: fs.existsSync(path.join(scenesDir, c.id + '.js')) ? drawAt(require(path.join(scenesDir, c.id + '.js')), 0.5) : gifFrame(path.join(outDir, c.id + '.gif')), label: ascii(c.id + ' ' + c.title.replace(/^[A-Z]\d[a-z]?\s*/, '')) }));
   if (items.length) E.sheet(items, { scale: 2, cols: 4 }).save(path.join(outDir, 'ALL.png'));
   console.log(JSON.stringify({ gallery: path.join(outDir, 'index.html'), pages: Object.keys(GROUP_PAGES).filter((g) => sections[g]), cards: cards.length, sheet: items.length }));
 }
