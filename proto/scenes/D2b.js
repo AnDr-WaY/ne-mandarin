@@ -2,7 +2,7 @@
 // D2b «Карточка профиля-глитч» — баннер Discord 600×240 (логический холст 200×80, ×3).
 // Перенос сюжета D2: курсор печатает «МАНДАРИН», аватар глитчится в мандарин; глитч-полосы + RGB-сдвиг,
 // слово зачёркивается и уходит в зачёркнутый слот «ошибки», печатается «НЕ МАНДАРИН», аватар снова лимон.
-// Снизу contribution-сетка 53×7 (клетка 2 + зазор 1) вспыхивает лампочками волной, очистка сканлайном → луп.
+// Снизу contribution-сетка 46×7 (клетка 2 + зазор 1) вспыхивает лампочками волной, очистка сканлайном → луп.
 // Чистая функция от t: только hash2/bayer/blink, никаких Math.random.
 const E = require('../engine');
 const { PAL, tw, ease, clamp, blink, hash2, bayer, textWidth, shadow, lemon, mandarin, heatmap } = E;
@@ -10,18 +10,21 @@ const { PAL, tw, ease, clamp, blink, hash2, bayer, textWidth, shadow, lemon, man
 const W = 200, H = 80, FPS = 12, SEC = 9, N = FPS * SEC;
 
 // --- геометрия (логические px) ---
-const CARD = { x: 6, y: 2, w: 188, h: 53 };            // карточка 6..193 × 2..54
-const AV = { x: 10, y: 4, s: 30 };                     // рамка аватара, интерьер 28×28
+const CARD = { x: 6, y: 6, w: 188, h: 46 };            // карточка 6..193 × 6..51 — внутри безопасной зоны
+const AV = { x: 10, y: 8, s: 30 };                     // рамка аватара, интерьер 28×28
 const IN = 28;
 const TX = 45;                                         // левый край колонки имени
-const Y_NAME = 7, Y_HANDLE = 14, Y_STRUCK = 20, Y_BIO = 36;
+const Y_NAME = 11, Y_HANDLE = 18, Y_STRUCK = 23, Y_BIO = 35;
 const WRONG = 'МАНДАРИН', RIGHT = 'НЕ МАНДАРИН';
 const S3 = 3, S2 = 2;
 const SLOT_BOX = true;
 const SLOT = { x: TX - 2, y: Y_STRUCK - 1, w: 0, h: 12 };   // рамка слота «ошибки» (текст + 1 px), w — ниже
 const BIO_X = Math.round((W - textWidth(RIGHT, S3)) / 2);   // «НЕ МАНДАРИН» scale 3 — по центру карточки
 SLOT.w = textWidth(WRONG, S2) + 4;
-const GRID = { x: 21, y: 58, cell: 2, gap: 1 };        // 53×7 → 158×20: 21..178 × 58..77
+const GRID = { x: 59, y: 54, cell: 2, gap: 1, cols: 46 };   // 46×7 → 137×20: 59..195 × 54..73. Правее: во всплывающей карточке Discord круглый аватар профиля перекрывает левый низ баннера
+// Безопасная зона: Discord показывает баннер во всплывающей карточке примерно как 2.83:1 (600×212 из 600×240) —
+// сверху и снизу обрезается ~4.7 логических px. Всё содержимое — в строках 5..75, строки 0..4 и 76..79 — только фон.
+const SAFE = { y0: 5, y1: 75 };
 
 // --- расписание (кадры по 12 fps; 9 с = 108 кадров) ---
 const SCH_WRONG = [10, 12, 14, 16, 18, 21, 24, 27];                   // печать «МАНДАРИН» 0.8–2.25 с
@@ -108,9 +111,9 @@ function drawGrid(img, f, empty) {
   const wave = empty ? 0 : tw(f, F_WAVE0, F_WAVE1);
   const g = glitchAmt(f);
   const salt = g > 0.45 ? 100 + f : 0;
-  const litCol = wave * 62 - 4;
+  const litCol = wave * (GRID.cols + 9) - 4;
   const geo = heatmap(img, GRID.x, GRID.y, {
-    cell: GRID.cell, gap: GRID.gap,
+    cell: GRID.cell, gap: GRID.gap, cols: GRID.cols,
     colors: [PAL.gh0, PAL.gh4, PAL.gh3, PAL.gh2, PAL.gh1],
     level: (c, r) => (wave > 0 && c < litCol && !isLamp(c, r)) ? 1 : baseLevel(c, r, salt),
     flash: (c, r) => {
@@ -120,7 +123,7 @@ function drawGrid(img, f, empty) {
     },
   });
   if (wave > 0) {
-    for (let r = 0; r < 7; r++) for (let c = 0; c < 53; c++) {
+    for (let r = 0; r < 7; r++) for (let c = 0; c < GRID.cols; c++) {
       if (c >= litCol || !isLamp(c, r)) continue;
       if (hash2(c, r, 60 + (f % 12)) < 0.06) continue;   // лёгкое мигание
       lampCell(img, geo.cellX(c), geo.cellY(r));
