@@ -10,21 +10,21 @@ const { PAL, tw, ease, clamp, blink, hash2, bayer, textWidth, shadow, lemon, man
 const W = 200, H = 80, FPS = 12, SEC = 9, N = FPS * SEC;
 
 // --- геометрия (логические px) ---
-const CARD = { x: 4, y: 6, w: 194, h: 47 };            // карточка 4..197 × 6..52 — внутри безопасной зоны; доведена до правого края, чтобы текст и сетка встали правее
+const CARD = { x: 4, y: 6, w: 194, h: 43 };            // карточка 4..197 × 6..48 — внутри безопасной зоны; доведена до правого края, чтобы текст и сетка встали правее
 const AV = { x: 8, y: 8, s: 26 };                     // рамка аватара, интерьер 24×24 (меньше, чтобы bio-текст не заезжал на него)
 const IN = 24;
 const TX = 43;                                         // левый край колонки имени
-const Y_NAME = 11, Y_HANDLE = 18, Y_STRUCK = 23, Y_BIO = 36;   // bio 36..50 — ниже аватара карточки (аватар до строки 33)
+const Y_NAME = 11, Y_HANDLE = 18, Y_STRUCK = 23, Y_BIO = 37;   // bio (scale 2) 37..46 — в правой части карточки
 const WRONG = 'МАНДАРИН', RIGHT = 'НЕ МАНДАРИН';
-const S3 = 3, S2 = 2, BIO_S = 3, BIO_SP = 2 / 3;    // bio — большой текст (scale 3); межбуквенный зазор 2 px вместо 3, чтобы текст прижался правее к краю карточки
+const S3 = 3, S2 = 2, BIO_S = 2, BIO_SP = 1;        // bio — scale 2 (по просьбе владельца «уменьши текст»), стандартные зазоры
 const SLOT_BOX = true;
-const SLOT = { x: TX - 2, y: Y_STRUCK - 1, w: 0, h: 12 };   // рамка слота «ошибки» (текст + 1 px), w — ниже
-const BIO_X = CARD.x + CARD.w - 2 - textWidth(RIGHT, BIO_S, BIO_SP);   // большой текст прижат к правому краю карточки (1 px до рамки): левый низ баннера во всплывающей карточке Discord закрыт аватаром профиля
+const BIO_X = 80;                                    // био-текст x 80..183: правее аватара профиля Discord (левый низ баннера) и не у самого правого края
+const SLOT = { x: BIO_X - 2, y: Y_STRUCK - 1, w: 0, h: 12 };   // рамка слота «ошибки» (текст + 1 px) — под тем же левым краем, что и био; w — ниже
 SLOT.w = textWidth(WRONG, S2) + 4;
-const GRID = { x: 39, y: 55, cell: 2, gap: 1, cols: 53 };   // 53×7 → 158×20: 39..196 — прижата к правому краю карточки, 55..74
-// Безопасная зона: Discord показывает баннер во всплывающей карточке примерно как 2.83:1 (600×212 из 600×240) —
-// сверху и снизу обрезается ~4.7 логических px. Всё содержимое — в строках 5..75, строки 0..4 и 76..79 — только фон.
-const SAFE = { y0: 5, y1: 75 };
+const GRID = { x: 39, y: 51, cell: 2, gap: 1, cols: 53 };   // 53×7 → 158×20: 39..196 — прижата к правому краю карточки, 51..70
+// Безопасная зона: Discord показывает баннер ниже, чем 5:2 — либо обрезает сверху и снизу, либо прижимает к верху и режет низ.
+// Всё содержимое — в строках 6..70: видно в обоих случаях. Строки 0..5 и 71..79 — только фон.
+const SAFE = { y0: 6, y1: 70 };
 
 // --- расписание (кадры по 12 fps; 9 с = 108 кадров) ---
 const SCH_WRONG = [10, 12, 14, 16, 18, 21, 24, 27];                   // печать «МАНДАРИН» 0.8–2.25 с
@@ -176,19 +176,19 @@ function build(t, mode) {
       img.rect(SLOT.x, SLOT.y, SLOT.w, SLOT.h, E.mix(PAL.red, PAL.bgPanel, 0.84));
       img.frame(SLOT.x, SLOT.y, SLOT.w, SLOT.h, E.mix(PAL.red, PAL.bgPanel, 0.5));
     }
-    E.text(img, TX, Y_STRUCK, WRONG, PAL.inkDim, { scale: S2 });
-    img.rect(TX - 1, Y_STRUCK + 4, textWidth(WRONG, S2) + 2, 2, PAL.red);
+    E.text(img, BIO_X, Y_STRUCK, WRONG, PAL.inkDim, { scale: S2 });
+    img.rect(BIO_X - 1, Y_STRUCK + 4, textWidth(WRONG, S2) + 2, 2, PAL.red);
   }
   // зачёркивание прямо в bio (до прыжка)
   if (!empty && f >= F_STRIKE0 && f < F_JUMP) {
     const p = tw(f, F_STRIKE0, F_STRIKE1);
-    img.rect(BIO_X - 1, Y_BIO + 6, Math.round((textWidth(WRONG, BIO_S, BIO_SP) + 2) * p), 2, PAL.red);
+    img.rect(BIO_X - 1, Y_BIO + 4, Math.round((textWidth(WRONG, BIO_S, BIO_SP) + 2) * p), 2, PAL.red);
   }
   // курсор
   if (typing || blink(t, 9)) {
     const cw = textWidth(bio, BIO_S, BIO_SP);
-    if (BIO_X + cw + 5 <= CARD.x + CARD.w - 1) img.rect(BIO_X + cw + 3, Y_BIO, 2, 15, PAL.lemon);   // курсор после последней буквы
-    else img.rect(BIO_X + cw - 6, Y_BIO + 15, 6, 1, PAL.lemon);                                   // строка заполнена: курсор-подчёркивание под последней буквой, внутри карточки
+    if (BIO_X + cw + 5 <= CARD.x + CARD.w - 1) img.rect(BIO_X + cw + 3, Y_BIO, 2, 10, PAL.lemon);   // курсор после последней буквы
+    else img.rect(BIO_X + cw - 6, Y_BIO + 10, 6, 1, PAL.lemon);                                   // строка заполнена: курсор-подчёркивание под последней буквой, внутри карточки
   }
   drawGrid(img, f, empty);
   return img;
