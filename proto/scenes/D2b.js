@@ -10,18 +10,18 @@ const { PAL, tw, ease, clamp, blink, hash2, bayer, textWidth, shadow, lemon, man
 const W = 200, H = 80, FPS = 12, SEC = 9, N = FPS * SEC;
 
 // --- геометрия (логические px) ---
-const CARD = { x: 6, y: 6, w: 188, h: 47 };            // карточка 6..193 × 6..52 — внутри безопасной зоны
-const AV = { x: 10, y: 8, s: 26 };                     // рамка аватара, интерьер 24×24 (меньше, чтобы bio-текст не заезжал на него)
+const CARD = { x: 4, y: 6, w: 194, h: 47 };            // карточка 4..197 × 6..52 — внутри безопасной зоны; доведена до правого края, чтобы текст и сетка встали правее
+const AV = { x: 8, y: 8, s: 26 };                     // рамка аватара, интерьер 24×24 (меньше, чтобы bio-текст не заезжал на него)
 const IN = 24;
-const TX = 45;                                         // левый край колонки имени
+const TX = 43;                                         // левый край колонки имени
 const Y_NAME = 11, Y_HANDLE = 18, Y_STRUCK = 23, Y_BIO = 36;   // bio 36..50 — ниже аватара карточки (аватар до строки 33)
 const WRONG = 'МАНДАРИН', RIGHT = 'НЕ МАНДАРИН';
 const S3 = 3, S2 = 2, BIO_S = 3, BIO_SP = 2 / 3;    // bio — большой текст (scale 3); межбуквенный зазор 2 px вместо 3, чтобы текст прижался правее к краю карточки
 const SLOT_BOX = true;
 const SLOT = { x: TX - 2, y: Y_STRUCK - 1, w: 0, h: 12 };   // рамка слота «ошибки» (текст + 1 px), w — ниже
-const BIO_X = CARD.x + CARD.w - 1 - textWidth(RIGHT, BIO_S, BIO_SP);   // большой текст прижат к правому краю карточки: левый низ баннера во всплывающей карточке Discord закрыт аватаром профиля
+const BIO_X = CARD.x + CARD.w - 2 - textWidth(RIGHT, BIO_S, BIO_SP);   // большой текст прижат к правому краю карточки (1 px до рамки): левый низ баннера во всплывающей карточке Discord закрыт аватаром профиля
 SLOT.w = textWidth(WRONG, S2) + 4;
-const GRID = { x: 21, y: 55, cell: 2, gap: 1, cols: 53 };   // 53×7 → 158×20: 21..195 по центру, 55..74. По просьбе владельца — на всю ширину
+const GRID = { x: 39, y: 55, cell: 2, gap: 1, cols: 53 };   // 53×7 → 158×20: 39..196 — прижата к правому краю карточки, 55..74
 // Безопасная зона: Discord показывает баннер во всплывающей карточке примерно как 2.83:1 (600×212 из 600×240) —
 // сверху и снизу обрезается ~4.7 логических px. Всё содержимое — в строках 5..75, строки 0..4 и 76..79 — только фон.
 const SAFE = { y0: 5, y1: 75 };
@@ -185,7 +185,11 @@ function build(t, mode) {
     img.rect(BIO_X - 1, Y_BIO + 6, Math.round((textWidth(WRONG, BIO_S, BIO_SP) + 2) * p), 2, PAL.red);
   }
   // курсор
-  if (typing || blink(t, 9)) img.rect(BIO_X + textWidth(bio, BIO_S, BIO_SP) + 3, Y_BIO, 2, 15, PAL.lemon);
+  if (typing || blink(t, 9)) {
+    const cw = textWidth(bio, BIO_S, BIO_SP);
+    if (BIO_X + cw + 5 <= CARD.x + CARD.w - 1) img.rect(BIO_X + cw + 3, Y_BIO, 2, 15, PAL.lemon);   // курсор после последней буквы
+    else img.rect(BIO_X + cw - 6, Y_BIO + 15, 6, 1, PAL.lemon);                                   // строка заполнена: курсор-подчёркивание под последней буквой, внутри карточки
+  }
   drawGrid(img, f, empty);
   return img;
 }
@@ -206,7 +210,7 @@ function compose(dst, src, f, scanY) {
   const BGS = [PAL.bgDark, PAL.bgPanel, PAL.bgLight].map((c) => E.hex(c));
   const isBg = (i) => { for (const b of BGS) if (S[i] === b[0] && S[i + 1] === b[1] && S[i + 2] === b[2]) return true; return false; };
   const RED = E.hex(PAL.red), BLUE = E.hex(PAL.blue);
-  const wrap = (x) => ((x % W) + W) % W;
+  const wrap = (x) => (x < 0 ? 0 : x >= W ? W - 1 : x);   // не заворачиваем край кадра: у полос глитча крайние пиксели растягиваются, а не перелетают на другую сторону
   for (let y = 0; y < H; y++) {
     const band = Math.floor(y / 3);
     let sh = 0;
@@ -258,5 +262,8 @@ module.exports = {
       if (scanY < H) { clean.rect(0, scanY, W, 1, PAL.white); clean.dither(0, scanY + 1, W, 2, PAL.lemon, 0.5); }
     } else clean = build(t, 'auto');
     compose(img, clean, f, scanY);
+    // глитч не выходит за поля: слева и справа от карточки всегда чистый фон
+    img.rect(0, 0, CARD.x, H, PAL.bgDark);
+    img.rect(CARD.x + CARD.w, 0, W - CARD.x - CARD.w, H, PAL.bgDark);
   },
 };
